@@ -1087,7 +1087,6 @@
       var odptSeq = 0;
       var odptServiceAt = 0;
       var odptDepsKey = '';
-      var odptDepsAt = 0;
       var odptBusy = false;
 
       function odptEsc(x) {
@@ -1165,7 +1164,8 @@
             ? '京急はODPTに運行情報の提供がないから、「遅れてない」とは言い切れないよ。駅の案内も見てね。'
             : '');
         }).catch(function () {
-          odptServiceAt = 0;
+          // 失敗しても最後の試行時刻（odptServiceAt）は保持する。
+          // 自動再取得は4分以上あけ、手動「更新」（force）では即時再取得できる。
           odptFail();
         });
       }
@@ -1184,10 +1184,10 @@
         var firstDep = currentResults[0].leg1.dep;
         var o = odptOrigin();
         var key = [state.dir, state.station, firstDep].join('|');
-        var nowMs = Date.now();
-        if (key === odptDepsKey && nowMs - odptDepsAt < 50 * 1000) return;
+        // 表示キーが変わったときだけ取得する。同じキーのまま時間が経っても
+        // 自動で再取得しない（手動「更新」は odptDepsKey を空にしてから呼ぶ）。
+        if (key === odptDepsKey) return;
         odptDepsKey = key;
-        odptDepsAt = nowMs;
         var queryMin = Math.max(0, firstDep - 1);
         odptCall('get_departures', {
           station: o.station, line: o.line,
