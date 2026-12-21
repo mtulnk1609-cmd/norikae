@@ -433,6 +433,66 @@
         padding: 14px;
         text-align: center;
       }
+
+      /* ODPT運行チェック（tsureai MCP） */
+      .odpt-panel {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        padding: 14px 16px;
+        margin: 4px 0 14px;
+        box-shadow: var(--shadow);
+      }
+      .odpt-head {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      }
+      .odpt-head h2 { font-size: 17px; margin: 0; letter-spacing: 0.03em; }
+      .odpt-checked { font-size: 12px; color: var(--text-sub); }
+      .odpt-refresh {
+        margin-left: auto; min-height: 40px;
+        border: 2px solid var(--pink); background: var(--pink-soft);
+        color: var(--pink-dark); border-radius: 999px;
+        font-size: 14px; font-weight: 700; font-family: inherit;
+        cursor: pointer; padding: 6px 16px;
+      }
+      .odpt-refresh:disabled { opacity: 0.55; cursor: default; }
+      .odpt-status { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+      .odpt-pill {
+        font-size: 13px; font-weight: 700; border-radius: 999px;
+        padding: 3px 12px; line-height: 1.6;
+        background: var(--pink-softer); color: var(--pink-dark);
+        border: 1px solid var(--line);
+      }
+      .odpt-pill.warn { background: #fdf0e2; color: var(--warn-dark); border-color: var(--warn); }
+      .odpt-pill.unknown { background: var(--card); color: var(--text-sub); }
+      @media (prefers-color-scheme: dark) {
+        .odpt-pill.warn { background: #4a3220; }
+      }
+      .odpt-msg { font-size: 13px; line-height: 1.7; color: var(--text-sub); margin: 8px 0 0; }
+      .odpt-msg:empty { display: none; }
+      .odpt-deps { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+      .odpt-deps-title { font-size: 13px; font-weight: 700; color: var(--pink-dark); margin: 0 0 6px; }
+      .odpt-dep-row {
+        display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+        font-size: 14px; line-height: 1.7;
+      }
+      .odpt-dep-row .t { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 16px; }
+      .odpt-dep-row .match {
+        background: var(--pink); color: #fff; font-size: 12px; font-weight: 700;
+        border-radius: 999px; padding: 1px 10px;
+      }
+      .odpt-check-btn {
+        margin-top: 12px; min-height: 44px; width: 100%;
+        border: 2px solid var(--pink); background: var(--pink);
+        color: #fff; border-radius: 999px;
+        font-size: 15px; font-weight: 700; font-family: inherit;
+        cursor: pointer; padding: 8px 16px;
+      }
+      .odpt-check-btn:disabled { opacity: 0.55; cursor: default; }
+      .odpt-result { font-size: 14px; line-height: 1.8; margin-top: 10px; }
+      .odpt-result:empty { display: none; }
+      .odpt-result .fare { font-weight: 800; color: var(--pink-dark); }
+      .odpt-source { font-size: 11px; color: var(--text-sub); margin: 10px 0 0; line-height: 1.6; }
       footer {
         margin-top: 24px;
         font-size: 12px;
@@ -481,6 +541,24 @@
       <p class="search-note" id="searchNote"></p>
       <div id="results"></div>
 
+
+      <section class="odpt-panel" id="odptPanel" aria-label="運行チェック">
+        <div class="odpt-head">
+          <h2>🚃 運行チェック</h2>
+          <span class="odpt-checked" id="odptChecked">確認中…</span>
+          <button class="odpt-refresh" id="odptRefresh" type="button">更新</button>
+        </div>
+        <div class="odpt-status" id="odptStatus"></div>
+        <p class="odpt-msg" id="odptMsg"></p>
+        <div class="odpt-deps" id="odptDeps" hidden>
+          <p class="odpt-deps-title" id="odptDepsTitle"></p>
+          <div id="odptDepsList"></div>
+        </div>
+        <button class="odpt-check-btn" id="odptCheckBtn" type="button">いちばん早い便をODPTで確かめる（運賃も）</button>
+        <div class="odpt-result" id="odptResult"></div>
+        <p class="odpt-source">出典：公共交通オープンデータセンター（ODPT）の提供データを、tsureai MCP経由で表示してるよ。送るのは駅名と時刻だけで、位置情報は送らないよ。この連携は2027年3月12日までの提供予定で、つながらなくても上の時刻表計算はそのまま使えるよ。</p>
+      </section>
+
       <section class="favorites">
         <h2>♥ 今日乗るって決めたルート</h2>
         <p class="favorites-note">調べたルートの ♡ を押したものだけがここに残るよ。今日の終電が終わったら自動で消えるよ。</p>
@@ -488,7 +566,7 @@
       </section>
 
       <footer>
-        <p>時刻表ベースの計算だよ。所要時間は目安で、遅延は反映されないよ。<br>
+        <p>時刻表ベースの計算だよ。所要時間は目安で、遅延は計算には反映されないよ（運行チェックで別に確認してね）。<br>
         横浜での乗り換えは4分以上あけた便だけ出してるよ（3分以下は除外）。4分はギリギリだから急いでね。<br>
         京急の時刻表は2026年11月21日（土休日）・11月24日（平日）のダイヤ改正に対応済みの新しいデータだよ。</p>
       </footer>
@@ -854,6 +932,7 @@
               : '<div class="empty">今日の対象時間帯の便は終わったよ💤<br>また明日ね。</div>');
           currentResults = [];
           renderFavorites();
+          scheduleOdpt();
           return;
         }
 
@@ -924,6 +1003,7 @@
           });
         }
         renderFavorites();
+        scheduleOdpt();
       }
 
       function syncControls() {
@@ -998,6 +1078,213 @@
         } catch (e) { /* 位置情報が使えない環境では何もしない */ }
       }
 
+
+      /* ===== ODPT運行チェック（tsureai MCP連携） =====
+         外部サーバー（https://tsure-ai.yamatte.net/mcp、認証なし）に
+         駅名と時刻だけを送って、運行情報・発車時刻・運賃を表示する。
+         つながらない場合は静かに諦めて、時刻表計算はそのまま使える。 */
+      var ODPT_MCP_URL = 'https://tsure-ai.yamatte.net/mcp';
+      var odptSeq = 0;
+      var odptServiceAt = 0;
+      var odptDepsKey = '';
+      var odptDepsAt = 0;
+      var odptBusy = false;
+
+      function odptEsc(x) {
+        return String(x == null ? '' : x)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function odptIso(date, min) {
+        return date.getFullYear() + '-' + ('0' + (date.getMonth() + 1)).slice(-2) + '-' +
+          ('0' + date.getDate()).slice(-2) + 'T' + fmtPad(min) + ':00+09:00';
+      }
+      function odptCall(name, args) {
+        odptSeq++;
+        var body = JSON.stringify({
+          jsonrpc: '2.0', id: odptSeq, method: 'tools/call',
+          params: { name: name, arguments: args }
+        });
+        var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
+        return fetch(ODPT_MCP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' },
+          body: body,
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (res) {
+          if (timer) clearTimeout(timer);
+          if (!res.ok) throw new Error('http ' + res.status);
+          return res.json();
+        }).then(function (data) {
+          var sc = data && data.result && data.result.structuredContent;
+          if (!sc) throw new Error('no structuredContent');
+          return sc;
+        }).catch(function (e) {
+          if (timer) clearTimeout(timer);
+          throw e;
+        });
+      }
+      function odptSetMsg(text) {
+        var el = document.getElementById('odptMsg');
+        if (el) el.textContent = text || '';
+      }
+      function odptFail() {
+        document.getElementById('odptChecked').textContent = 'つながらなかったよ';
+        odptSetMsg('運行チェックにはつながらなかったけど、上の時刻表計算はそのまま使えるよ。少し待って「更新」を押してみてね。');
+      }
+      function refreshOdptService(force) {
+        var nowMs = Date.now();
+        if (!force && nowMs - odptServiceAt < 4 * 60 * 1000) return;
+        odptServiceAt = nowMs;
+        odptCall('service_status', {
+          railway_ids: ['odpt.Railway:Tokyu.Toyoko', 'odpt.Railway:Keikyu.Main']
+        }).then(function (sc) {
+          var lines = sc.lines || [];
+          var noInfo = sc.no_information_for || [];
+          var html = '';
+          lines.forEach(function (l) {
+            var name = l.railway || l.operator || '路線';
+            var warn = l.normal === false;
+            html += '<span class="odpt-pill' + (warn ? ' warn' : '') + '">' +
+              odptEsc(name) + '：' + odptEsc(l.status || (warn ? '運行情報あり' : '平常運転')) + '</span>';
+            if (warn && l.text) {
+              html += '<span class="odpt-pill warn">' + odptEsc(l.text) + '</span>';
+            }
+          });
+          noInfo.forEach(function (l) {
+            html += '<span class="odpt-pill unknown">' + odptEsc(l.railway || '路線') +
+              '：運行情報の提供なし</span>';
+          });
+          if (!html) html = '<span class="odpt-pill unknown">運行情報は取れなかったよ</span>';
+          document.getElementById('odptStatus').innerHTML = html;
+          var t = sc.checked_at ? String(sc.checked_at).slice(11, 16) : '';
+          document.getElementById('odptChecked').textContent =
+            (t ? t + ' 時点' : '確認できたよ');
+          odptSetMsg(noInfo.length
+            ? '京急はODPTに運行情報の提供がないから、「遅れてない」とは言い切れないよ。駅の案内も見てね。'
+            : '');
+        }).catch(function () {
+          odptServiceAt = 0;
+          odptFail();
+        });
+      }
+      function odptOrigin() {
+        if (state.dir === 'go') {
+          return { station: '妙蓮寺', line: '東横線', direction: '下り', excludeDest: [] };
+        }
+        return {
+          station: state.station === 'chuo' ? '横須賀中央' : '金沢八景',
+          line: '京急本線', direction: '上り',
+          excludeDest: ['金沢文庫'] // 横浜まで行かない便は除く
+        };
+      }
+      function refreshOdptDeps() {
+        if (!currentResults || currentResults.length === 0) return;
+        var firstDep = currentResults[0].leg1.dep;
+        var o = odptOrigin();
+        var key = [state.dir, state.station, firstDep].join('|');
+        var nowMs = Date.now();
+        if (key === odptDepsKey && nowMs - odptDepsAt < 50 * 1000) return;
+        odptDepsKey = key;
+        odptDepsAt = nowMs;
+        var queryMin = Math.max(0, firstDep - 1);
+        odptCall('get_departures', {
+          station: o.station, line: o.line,
+          time: odptIso(new Date(), queryMin), limit: 10
+        }).then(function (sc) {
+          if (key !== odptDepsKey) return; // 表示が変わっていたら捨てる
+          var deps = (sc.departures || []).filter(function (d) {
+            if (d.direction && d.direction !== o.direction) return false;
+            if (o.excludeDest.indexOf(d.destination) >= 0) return false;
+            var parts = String(d.time || '').split(':');
+            if (parts.length !== 2) return false;
+            var m = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+            return m >= firstDep;
+          }).slice(0, 4);
+          var box = document.getElementById('odptDeps');
+          if (deps.length === 0) { box.hidden = true; return; }
+          document.getElementById('odptDepsTitle').textContent =
+            'ODPTの発車時刻（' + o.station + '・' + o.line + ' ' + o.direction + '）';
+          var html = '';
+          deps.forEach(function (d) {
+            var parts = String(d.time).split(':');
+            var m = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+            html += '<div class="odpt-dep-row"><span class="t">' + odptEsc(d.time) + '</span>' +
+              '<span>' + odptEsc(d.train_type || '') + ' ' + odptEsc(d.destination || '') + '行き</span>' +
+              (m === firstDep ? '<span class="match">アプリの便と一致</span>' : '') +
+              '</div>';
+          });
+          document.getElementById('odptDepsList').innerHTML = html;
+          box.hidden = false;
+        }).catch(function () {
+          // 発車確認が取れなくても時刻表計算はそのまま。静かに隠す
+          document.getElementById('odptDeps').hidden = true;
+        });
+      }
+      function scheduleOdpt() {
+        try {
+          refreshOdptService(false);
+          refreshOdptDeps();
+        } catch (e) { /* 連携が壊れてもアプリ本体は止めない */ }
+      }
+      function odptCheckFastest() {
+        var btn = document.getElementById('odptCheckBtn');
+        var out = document.getElementById('odptResult');
+        if (odptBusy) return;
+        if (!currentResults || currentResults.length === 0) {
+          out.textContent = '確かめる便がまだないよ。';
+          return;
+        }
+        var r = currentResults[0];
+        var today = new Date();
+        function legArg(leg, from, to) {
+          var isToyoko = leg.line === 'toyoko';
+          return {
+            mode: 'train',
+            line: isToyoko ? '東横線' : '京急本線',
+            railway_id: isToyoko ? 'odpt.Railway:Tokyu.Toyoko' : 'odpt.Railway:Keikyu.Main',
+            from: from, to: to,
+            depart: odptIso(today, leg.dep),
+            arrive: odptIso(today, leg.arr),
+            times_source: {
+              source_type: 'official_timetable',
+              source_name: 'のりかえアプリ内蔵時刻表（東急・京急公式時刻表ベース）'
+            }
+          };
+        }
+        var legs = r.leg2
+          ? [legArg(r.leg1, currentFrom, '横浜'), legArg(r.leg2, '横浜', currentTo)]
+          : [legArg(r.leg1, currentFrom, currentTo)];
+        odptBusy = true;
+        btn.disabled = true;
+        btn.textContent = '確かめてるよ…';
+        out.textContent = '';
+        odptCall('check_trip', { legs: legs }).then(function (sc) {
+          var html = '';
+          if (sc.fare_yen != null) {
+            html += '運賃（IC）<span class="fare">' + odptEsc(sc.fare_yen) + '円</span>だよ。';
+          }
+          var notes = [];
+          (sc.legs || []).forEach(function (l) {
+            (l.notes || []).forEach(function (n) {
+              if (notes.indexOf(n) < 0) notes.push(n);
+            });
+          });
+          if (notes.length) {
+            html += '<br>' + notes.map(odptEsc).join('<br>');
+          }
+          if (!html) html = '確認できたよ。';
+          out.innerHTML = html;
+        }).catch(function () {
+          out.textContent = 'つながらなかったよ。上の時刻表計算はそのまま使えるよ。';
+        }).then(function () {
+          odptBusy = false;
+          btn.disabled = false;
+          btn.textContent = 'いちばん早い便をODPTで確かめる（運賃も）';
+        });
+      }
+
       document.getElementById('tabGo').addEventListener('click', function () {
         state.dir = 'go'; syncControls(); render();
       });
@@ -1042,6 +1329,14 @@
       }
       document.getElementById('timeInput').addEventListener('change', onTimeChange);
       document.getElementById('timeInput').addEventListener('input', onTimeChange);
+
+      document.getElementById('odptRefresh').addEventListener('click', function () {
+        odptDepsKey = '';
+        refreshOdptService(true);
+        refreshOdptDeps();
+      });
+      document.getElementById('odptCheckBtn').addEventListener('click', odptCheckFastest);
+      setInterval(function () { refreshOdptService(false); }, 5 * 60 * 1000);
 
       pruneOldData();
       syncControls();
